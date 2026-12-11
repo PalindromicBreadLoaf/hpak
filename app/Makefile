@@ -43,10 +43,12 @@ TARGET		:=	hpak
 
 ifeq ($(PLATFORM),switch1)
 BUILD		:=	build-switch1
+OUT_DIR		:=	Switch1
 EXTRA_SOURCES	:=	source/unity
 BOREALIS	:=	../libs/borealis/library
 else
 BUILD		:=	build
+OUT_DIR		:=	Switch2
 BOREALIS	:=	../libs/borealis-switch2/library
 endif
 BOREALIS_LIB	:=	$(BOREALIS)/lib
@@ -182,7 +184,7 @@ LIBDIRS	:= $(PORTLIBS) $(LIBNX)
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 #---------------------------------------------------------------------------------
 
-export OUTPUT	:=	$(CURDIR)/$(TARGET)
+export OUTPUT	:=	$(CURDIR)/$(OUT_DIR)/$(TARGET)
 export TOPDIR	:=	$(CURDIR)
 
 export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir)) \
@@ -275,7 +277,7 @@ ifeq ($(strip $(NO_ICON)),)
 endif
 
 ifeq ($(strip $(NO_NACP)),)
-	export NROFLAGS += --nacp=$(CURDIR)/$(TARGET).nacp
+	export NROFLAGS += --nacp=$(OUTPUT).nacp
 endif
 
 ifneq ($(APP_TITLEID),)
@@ -293,10 +295,10 @@ stage-romfs:
 	@tar -C $(ROMFS_SRC) --exclude=./shaders -cf - . | tar -C $(ROMFS) -xf -
 
 #---------------------------------------------------------------------------------
-all: $(if $(ROMFS_SRC),stage-romfs) $(ROMFS_TARGETS) | $(BUILD)
+all: $(if $(ROMFS_SRC),stage-romfs) $(ROMFS_TARGETS) | $(BUILD) $(OUT_DIR)
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
 
-$(BUILD):
+$(BUILD) $(OUT_DIR):
 	@mkdir -p $@
 
 ifneq ($(strip $(ROMFS_TARGETS)),)
@@ -336,9 +338,9 @@ endif
 clean:
 	@echo clean ...
 ifeq ($(strip $(APP_JSON)),)
-	@rm -fr $(BUILD) $(ROMFS_FOLDERS) $(TARGET).nro $(TARGET).nacp $(TARGET).elf
+	@rm -fr $(BUILD) $(ROMFS_FOLDERS) $(OUT_DIR)/$(TARGET).nro $(OUT_DIR)/$(TARGET).nacp $(OUT_DIR)/$(TARGET).elf
 else
-	@rm -fr $(BUILD) $(ROMFS_FOLDERS) $(TARGET).nsp $(TARGET).nso $(TARGET).npdm $(TARGET).elf
+	@rm -fr $(BUILD) $(ROMFS_FOLDERS) $(OUT_DIR)/$(TARGET).nsp $(OUT_DIR)/$(TARGET).nso $(OUT_DIR)/$(TARGET).npdm $(OUT_DIR)/$(TARGET).elf
 endif
 
 
